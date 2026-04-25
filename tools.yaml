@@ -1,0 +1,69 @@
+kind: source
+name: postgres
+type: postgres
+host: ${PG_HOST}
+port: ${PG_PORT}
+database: ${PG_DATABASE}
+user: ${PG_USER}
+password: ${PG_PASSWORD}
+---
+kind: tool
+name: list_tables
+type: postgres-sql
+source: postgres
+description: List all tables in the given schema. Use 'public' as the default schema if not specified.
+parameters:
+  - name: schema
+    type: string
+    description: The schema to list tables from (e.g. 'public').
+statement: |
+  SELECT table_name
+  FROM information_schema.tables
+  WHERE table_schema = $1
+    AND table_type = 'BASE TABLE'
+  ORDER BY table_name
+---
+kind: tool
+name: describe_table
+type: postgres-sql
+source: postgres
+description: Return columns with name, type, nullable, and default for a table.
+parameters:
+  - name: schema
+    type: string
+    description: The schema the table belongs to (e.g. 'public').
+  - name: table
+    type: string
+    description: The name of the table to describe.
+statement: |
+  SELECT column_name, data_type, is_nullable, column_default
+  FROM information_schema.columns
+  WHERE table_schema = $1
+    AND table_name = $2
+  ORDER BY ordinal_position
+---
+kind: tool
+name: list_schemas
+type: postgres-sql
+source: postgres
+description: List all schemas in the database.
+statement: |
+  SELECT schema_name
+  FROM information_schema.schemata
+  ORDER BY schema_name
+---
+kind: tool
+name: execute_query
+type: postgres-execute-sql
+source: postgres
+description: >
+  Execute a SQL statement against the database.
+  Intended for developer/human-in-the-loop workflows — not for production agents.
+---
+kind: toolset
+name: postgres-mcp
+tools:
+  - list_tables
+  - describe_table
+  - list_schemas
+  - execute_query

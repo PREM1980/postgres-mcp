@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "postgres-mcp"
+description = "Read-only MCP server for PostgreSQL."
+version = "0.1.0"
+requires-python = ">=3.10.0"
+keywords = ["postgres", "mcp", "ai"]
+dependencies = [
+  "fastmcp",
+  "asyncpg",
+  "python-dotenv",
+]
+
+[project.scripts]
+postgres-mcp = "server:mcp.run"
+
+[tool.setuptools]
+py-modules = ["server"]
